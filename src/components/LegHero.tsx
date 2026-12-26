@@ -11,12 +11,18 @@ export function LegHero() {
   const [live, setLive] = useState(false);
   const [angle, setAngle] = useState(REST);
 
+  const readout = useRef<HTMLSpanElement>(null);
+
   const show = (degrees: number) => {
     const next = Math.min(MAX, Math.max(0, degrees));
     leg.current?.draw(next);
     setAngle(Math.round(next));
   };
-  const take = () => cancelAnimationFrame(frame.current);
+  /** Stop the opening move and hand over to the visitor. */
+  const take = () => {
+    cancelAnimationFrame(frame.current);
+    readout.current!.textContent = `${angle}°`;
+  };
 
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -37,7 +43,10 @@ export function LegHero() {
       const began = performance.now() + 500;
       const tick = (now: number) => {
         const t = Math.min(1, Math.max(0, (now - began) / 3400));
-        show(REST - (REST - 6) * Math.sin(Math.PI * t) ** 2);
+        // It ends where it began, so React does not need to hear about every frame.
+        const bend = REST - (REST - 6) * Math.sin(Math.PI * t) ** 2;
+        leg.current?.draw(bend);
+        readout.current!.textContent = `${Math.round(bend)}°`;
         if (t < 1) frame.current = requestAnimationFrame(tick);
       };
       frame.current = requestAnimationFrame(tick);
@@ -81,7 +90,7 @@ export function LegHero() {
         />
         <canvas ref={canvas} aria-hidden="true" className={`absolute inset-0 size-full ${live ? '' : 'invisible'}`} />
         <p className="absolute right-[4%] top-[8%] text-right">
-          <span className="block font-display text-5xl font-semibold sm:text-6xl">{angle}°</span>
+          <span ref={readout} className="block font-display text-5xl font-semibold sm:text-6xl">{`${angle}°`}</span>
           <span className="text-base">knee bend</span>
         </p>
       </div>

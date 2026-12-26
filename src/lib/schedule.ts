@@ -11,8 +11,17 @@ export const DAYS_AHEAD = 28;
 /** Slots closer than this are no longer bookable online. */
 const NOTICE = 120;
 
+/** Formatters are slow to create on phones, so each one is made once. */
+const formatters = new Map<string, Intl.DateTimeFormat>();
+function formatter(options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = JSON.stringify(options);
+  let made = formatters.get(key);
+  if (!made) formatters.set(key, made = new Intl.DateTimeFormat('en-US', options));
+  return made;
+}
+
 export function clinicNow(at: Date = new Date()): ClinicNow {
-  const parts = new Intl.DateTimeFormat('en-US', {
+  const parts = formatter({
     timeZone: site.timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   }).formatToParts(at);
   const get = (type: string) => parts.find(p => p.type === type)!.value;
@@ -98,7 +107,7 @@ export function formatTime(minutes: number): string {
 }
 
 export function formatDay(day: Day, options: Intl.DateTimeFormatOptions = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }): string {
-  return new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(asDate(day));
+  return formatter({ ...options, timeZone: 'UTC' }).format(asDate(day));
 }
 
 /** "Open until 7:00 PM", "Closed today" and so on. */

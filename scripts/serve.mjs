@@ -31,4 +31,4 @@ createServer((req, res) => {
     ...(zip && { 'Content-Encoding': 'gzip' }),
   });
   res.end(zip ? gzipSync(body) : body);
-}).listen(port, () => console.log(`http://localhost:${port}`));
+}).listen(port, 'localhost', () => console.log(`http://localhost:${port}`));
