@@ -5,6 +5,7 @@ import { check, formatPhone, FormProvider, TextField, useForm } from '../compone
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle, AlertDialogTrigger } from '../components/ui/alert-dialog.tsx';
 import { Button } from '../components/ui/button.tsx';
 import { practitionerById, serviceById, services, team, type Practitioner, type PractitionerId, type Service } from '../content.ts';
+import { Calm, Progress, StepSlide, TapedOn } from './book/Steps.tsx';
 import { saveBooking, useBooking, type Booking } from '../lib/booking.ts';
 import { useClinicNow } from '../lib/hooks.ts';
 import { addDays, DAYS_AHEAD, daySlots, formatDay, formatTime, nextOpening, type ClinicNow, type Day, type Slot } from '../lib/schedule.ts';
@@ -12,7 +13,6 @@ import { addDays, DAYS_AHEAD, daySlots, formatDay, formatTime, nextOpening, type
 const loadPickTime = () => import('./book/PickTime.tsx');
 const PickTime = lazy(loadPickTime);
 
-const STEPS = ['Service', 'Practitioner', 'Time', 'Your details'];
 const short = (day: Day) => formatDay(day, { weekday: 'short', month: 'short', day: 'numeric' });
 const long = (day: Day) => formatDay(day, { weekday: 'long', month: 'long', day: 'numeric' });
 
@@ -72,18 +72,26 @@ export function Book() {
     navigate('/book?view=visit', { replace: true });
   };
 
-  if (showing) return <Visit booking={showing} heading={heading} />;
+  /** Going back to a step clears that choice and the ones after it. */
+  const goTo = (target: number) => {
+    const time = { day: null, time: null };
+    go(target === 0 ? { service: null, with: null, ...time } : target === 1 ? { with: null, ...time } : time);
+  };
+
+  if (showing) return <Calm><Visit booking={showing} heading={heading} /></Calm>;
 
   const titles = ['What do you need?', 'Who would you like to see?', moving ? 'Pick a new time' : 'When works for you?', moving ? 'Move your visit?' : 'Who is the visit for?'];
   return (
-    <div className="wrap pb-20 pt-6 sm:pt-10">
-      <Progress step={step} />
-      <h1 ref={heading} tabIndex={-1} className="mt-8 !text-[clamp(2rem,1.5rem+2vw,3rem)]">{titles[step]}</h1>
+    <Calm>
+    <div className="wrap pb-20 pt-4 sm:pt-10">
+      <Progress step={step} first={moving ? 1 : 0} goTo={goTo} />
+      <h1 ref={heading} tabIndex={-1} className="mt-6 !text-[clamp(2rem,1.5rem+2vw,3rem)]">{titles[step]}</h1>
       {step === 0 && booking && booking.status !== 'cancelled' && (
         <p className="mt-4">You already have a visit on {short(booking.day)} at {formatTime(booking.start)}. <Link to="/book?view=visit" className="link">View or change it</Link></p>
       )}
       <div className={`mt-8 grid gap-10 ${step ? 'lg:grid-cols-[1fr_19rem]' : ''}`}>
         <div className="min-w-0">
+          <StepSlide step={step}>
           {step === 0 && <PickService only={person} pick={id => go({ service: id })} />}
           {step === 1 && <PickPerson service={service!} now={now!} pick={id => go({ with: id })} />}
           {step === 2 && (
@@ -93,6 +101,7 @@ export function Book() {
           {step === 3 && (moving
             ? <ConfirmMove from={moving} day={day!} slot={slot!} confirm={() => confirm(moving.firstName)} back={() => go({ day: null, time: null })} />
             : <Details confirm={confirm} />)}
+          </StepSlide>
         </div>
         {step > 0 && (
           <aside aria-label="Your visit so far" className="self-start bg-white p-6 lg:sticky lg:top-24">
@@ -105,20 +114,7 @@ export function Book() {
         )}
       </div>
     </div>
-  );
-}
-
-function Progress({ step }: { step: number }) {
-  return (
-    <div>
-      <p className="sm:sr-only">Step {step + 1} of 4: {STEPS[step]}</p>
-      <div aria-hidden="true">
-        <div className="mt-2 h-4 overflow-hidden rounded-full bg-sky sm:mt-0">
-          <div className="h-full rounded-full bg-pink transition-[width] duration-500 ease-out" style={{ width: `${(step + 1) * 25}%` }} />
-        </div>
-        <div className="mt-2 hidden grid-cols-4 sm:grid">{STEPS.map((s, i) => <span key={s} className={`pr-3 text-right ${i === step ? 'font-semibold' : ''}`}>{s}</span>)}</div>
-      </div>
-    </div>
+    </Calm>
   );
 }
 
@@ -236,7 +232,7 @@ function Visit({ booking, heading }: { booking: Booking; heading: RefObject<HTML
     <div className="wrap grid gap-12 py-12 sm:py-20 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
       <div>
         <h1 ref={heading} tabIndex={-1} className="!text-[clamp(2rem,1.5rem+2.6vw,3.5rem)]">{booking.status === 'moved' ? `Your visit has moved, ${booking.firstName}` : `You're booked, ${booking.firstName}`}</h1>
-        <p className="mt-7 inline-block rounded-[2rem] bg-pink px-6 py-3 font-display text-xl font-semibold leading-snug sm:text-2xl">{when}</p>
+        <TapedOn key={booking.day + booking.start}>{when}</TapedOn>
         <p className="mt-6 text-lg">{service.name} with {person.name}.<br />{service.minutes} minutes, ${service.price}, paid at the visit. Central Time.</p>
         <p className="note mt-6 max-w-xl">This is a concept, so nothing was sent or charged. Your pretend booking stays in this browser tab until you close it.</p>
         <div className="mt-8 flex flex-wrap gap-3">

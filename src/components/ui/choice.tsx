@@ -30,7 +30,7 @@ export function RadioGroupItem({ className, ...props }: ComponentProps<typeof Ra
 /** A radio drawn as a round tile with its own text, for the 0 to 10 scale. */
 export function RadioGroupTile({ className, children, ...props }: ComponentProps<typeof RadioGroupPrimitive.Item>) {
   return (
-    <RadioGroupPrimitive.Item data-slot="radio-group-item" className={cn('pick grid size-11 place-items-center bg-salt font-medium tabular-nums', className)} {...props}>
+    <RadioGroupPrimitive.Item data-slot="radio-group-item" className={cn('grid size-11 place-items-center rounded-full bg-salt font-medium tabular-nums transition-colors hover:bg-sky data-[state=checked]:bg-pink', className)} {...props}>
       {children}
     </RadioGroupPrimitive.Item>
   );
