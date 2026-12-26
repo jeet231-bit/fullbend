@@ -1,0 +1,90 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Alexandria';
+  src: url('@fontsource-variable/alexandria/files/alexandria-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 700;
+  font-display: swap;
+}
+/* Sized to match, so text does not jump when the web fonts arrive. */
+@font-face { font-family: 'Alexandria Fallback'; src: local('Arial'); size-adjust: 113%; ascent-override: 86%; descent-override: 22%; }
+@font-face { font-family: 'Plex Fallback'; src: local('Arial'); size-adjust: 101%; }
+
+@theme {
+  --color-petrol: #0e3a46;
+  --color-pink: #ff7a9c;
+  --color-sky: #8ccbea;
+  --color-saffron: #f5b83d;
+  --color-salt: #e3eff4;
+  --color-faded: #48646e;
+  --color-error: #a50f38;
+  --font-sans: 'IBM Plex Sans', 'Plex Fallback', Arial, sans-serif;
+  --font-display: 'Alexandria', 'Alexandria Fallback', Arial, sans-serif;
+}
+
+@layer base {
+  html { background: var(--color-petrol); scroll-padding-top: 5rem; }
+  body { background: var(--color-salt); color: var(--color-petrol); font-size: 1.0625rem; line-height: 1.6; }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+  h1 { font-size: clamp(2.375rem, 1.6rem + 3.3vw, 4.25rem); font-weight: 600; }
+  h2 { font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.625rem); font-weight: 600; }
+  h3 { font-size: 1.25rem; font-weight: 600; line-height: 1.25; }
+  button, summary, label:has(input[type='radio'], input[type='checkbox']) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-petrol); outline-offset: 3px; }
+  .on-dark :focus-visible { outline-color: var(--color-saffron); }
+  h1:focus-visible, h2[tabindex='-1']:focus-visible { outline: none; }
+}
+
+@layer components {
+  .wrap { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: 1.25rem; }
+  @media (min-width: 640px) { .wrap { padding-inline: 2rem; } }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.625rem 1.625rem; border-radius: 99rem; font-weight: 600; background: var(--color-petrol); color: #fff; transition: background-color 0.15s; }
+  .btn:hover { background: #17566a; }
+  .btn-pink { background: var(--color-pink); color: var(--color-petrol); }
+  .btn-pink:hover { background: #ff97b2; }
+  .btn-line { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+  .btn-line:hover { background: rgb(140 203 234 / 0.3); }
+  .btn-small { min-height: 2.75rem; padding: 0.375rem 1.25rem; white-space: nowrap; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+  .note { padding: 1rem; background: #fff; border-left: 0.5rem solid var(--color-saffron); }
+  .link { font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-pink); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+  .link:hover { text-decoration-color: currentColor; }
+
+  .field { display: block; width: 100%; min-height: 3rem; padding: 0.625rem 0.875rem; background: #fff; border: 2px solid #6f8f99; border-radius: 0.375rem; }
+  .field:hover { border-color: var(--color-petrol); }
+  .field[aria-invalid='true'] { border-color: #b3123f; }
+
+  /* A choice is a strip of tape: plain until you pick it. */
+  .choice { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding: 0.375rem 1.125rem 0.375rem 0.875rem; border-radius: 99rem; background: var(--color-salt); }
+  .choice:hover { background: #cfe4ee; }
+  .choice:has(input:checked) { background: var(--color-pink); }
+  .choice:has(input:focus-visible) { outline: 3px solid var(--color-petrol); outline-offset: 3px; }
+  .pick { border-radius: 99rem; transition: background-color 0.15s; }
+  .pick:hover { background: var(--color-sky); }
+  .pick:has(input:checked) { background: var(--color-pink); }
+  .pick:has(input:focus-visible) { outline: 3px solid var(--color-petrol); outline-offset: 2px; }
+  .choice input { accent-color: var(--color-petrol); width: 1.125rem; height: 1.125rem; flex: none; outline: none; }
+
+  .tape-range { appearance: none; height: 2.75rem; background: transparent; cursor: ew-resize; }
+  .tape-range::-webkit-slider-runnable-track { height: 0.875rem; border-radius: 1rem; background: var(--color-sky); }
+  .tape-range::-moz-range-track { height: 0.875rem; border-radius: 1rem; background: var(--color-sky); }
+  .tape-range::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 1.75rem; margin-top: -0.4375rem; border-radius: 50%; background: var(--color-petrol); }
+  .tape-range::-moz-range-thumb { width: 1.75rem; height: 1.75rem; border: 0; border-radius: 50%; background: var(--color-petrol); }
+
+  .faq summary { list-style: none; display: flex; justify-content: space-between; gap: 1.5rem; align-items: center; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: ''; flex: none; width: 1.5rem; height: 0.5rem; border-radius: 1rem; background: var(--color-sky); transition: transform 0.2s, background-color 0.2s; }
+  .faq[open] summary::after { transform: rotate(90deg); background: var(--color-pink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
