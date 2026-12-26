@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { lazy, startTransition, Suspense, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { MAX_BEND as MAX, REST_BEND as REST } from '../lib/bend.ts';
 import type { Leg } from '../lib/leg.ts';
+
+const loadSlider = () => import('./ui/slider.tsx').then(m => ({ default: m.Slider }));
+const Slider = lazy(loadSlider);
 
 /** The taped knee: a still image first, then the live version once the page has settled. */
 export function LegHero() {
@@ -35,10 +38,14 @@ export function LegHero() {
       if (gone) return;
       const size = Math.min(1100, Math.round(el.clientWidth * Math.min(devicePixelRatio, 2)));
       el.width = el.height = size;
-      leg.current = createLeg(el);
-      if (!leg.current) return;
+      const made = await createLeg(el);
+      if (gone) made?.destroy();
+      if (gone || !made) return;
+      leg.current = made;
       leg.current.draw(REST);
-      setLive(true);
+      await loadSlider();
+      if (gone) return;
+      startTransition(() => setLive(true));
       // One slow repetition: straighten, then bend back to where the still image was.
       const began = performance.now() + 500;
       const tick = (now: number) => {
@@ -94,10 +101,14 @@ export function LegHero() {
           <span className="text-base">knee bend</span>
         </p>
       </div>
-      <div className={`mx-auto mt-1 flex max-w-sm items-center gap-4 ${live ? '' : 'invisible'}`}>
-        <label htmlFor="bend" className="shrink-0 text-base font-medium">Bend the knee</label>
-        <input id="bend" type="range" min={0} max={MAX} value={angle} aria-valuetext={`${angle} degrees`} className="tape-range w-full"
-          onChange={e => { take(); show(Number(e.target.value)); }} />
+      <div className="mx-auto mt-1 flex min-h-11 max-w-sm items-center gap-4">
+        {live && (
+          <Suspense>
+            <span id="bend-label" className="shrink-0 text-base font-medium">Bend the knee</span>
+            <Slider min={0} max={MAX} value={[angle]} onValueChange={([next]) => { take(); show(next); }}
+              thumb={{ 'aria-labelledby': 'bend-label', 'aria-valuetext': `${angle} degrees` }} />
+          </Suspense>
+        )}
       </div>
     </div>
   );

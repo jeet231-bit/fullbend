@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
-import { check, Field, validate, type Errors } from '../components/Forms.tsx';
+import { check, FormProvider, TextField, useForm } from '../components/Forms.tsx';
 import { HoursTable, PageHeader } from '../components/Layout.tsx';
+import { Button } from '../components/ui/button.tsx';
 import { site } from '../content.ts';
 import { useClinicNow } from '../lib/hooks.ts';
 import { weekHours } from '../lib/hours.ts';
@@ -9,18 +10,12 @@ import { openStatus, weekday } from '../lib/schedule.ts';
 
 export function Contact() {
   const now = useClinicNow();
-  const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState(false);
-  const submit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const found = validate(e.currentTarget, {
-      name: check.filled('Enter your name.'),
-      email: check.email,
-      message: check.filled('Write a short message.'),
-    });
-    setErrors(found);
-    if (!Object.keys(found).length) setDone(true);
-  };
+  const form = useForm({
+    name: check.filled('Enter your name.'),
+    email: check.email,
+    message: check.filled('Write a short message.'),
+  }, () => setDone(true));
 
   return (
     <>
@@ -56,15 +51,17 @@ export function Contact() {
           <div role="status" className="self-start bg-white p-6 sm:p-9">
             <p className="font-display text-2xl font-semibold">Thanks for trying the form</p>
             <p className="mt-3">This is a concept, so nothing was sent or charged. On a real site, your message would now be in the clinic's inbox.</p>
-            <button type="button" className="btn btn-line mt-6" onClick={() => setDone(false)}>Write another message</button>
+            <Button type="button" variant="outline" className="mt-6" onClick={() => setDone(false)}>Write another message</Button>
           </div>
         ) : (
-          <form noValidate onSubmit={submit} className="space-y-5">
-            <Field label="Name" name="name" autoComplete="name" errors={errors} />
-            <Field label="Email" name="email" type="email" autoComplete="email" errors={errors} />
-            <Field label="Message" name="message" rows={4} errors={errors} />
-            <button className="btn">Send message</button>
-          </form>
+          <FormProvider value={form.state}>
+            <form {...form.props} className="space-y-5">
+              <TextField label="Name" name="name" autoComplete="name" />
+              <TextField label="Email" name="email" type="email" autoComplete="email" />
+              <TextField label="Message" name="message" rows={4} />
+              <Button>Send message</Button>
+            </form>
+          </FormProvider>
         )}
       </section>
     </>

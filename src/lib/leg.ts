@@ -71,7 +71,10 @@ gl_FragColor=vec4(vc*mix(.46+.22*sky+.46*key,.72+.14*sky+.2*key,tape)+(rim*vec3(
 
 export interface Leg { draw: (bend: number) => void; destroy: () => void }
 
-export function createLeg(canvas: HTMLCanvasElement, options: WebGLContextAttributes = {}): Leg | null {
+/** Lets the page answer taps and scrolls between the steps of setting up. */
+const breathe = () => new Promise<void>(resolve => setTimeout(resolve));
+
+export async function createLeg(canvas: HTMLCanvasElement, options: WebGLContextAttributes = {}): Promise<Leg | null> {
   const gl = canvas.getContext('webgl', { antialias: true, alpha: true, ...options });
   if (!gl) return null;
 
@@ -83,8 +86,11 @@ export function createLeg(canvas: HTMLCanvasElement, options: WebGLContextAttrib
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
+  await breathe();
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   gl.useProgram(program);
+
+  await breathe();
 
   // The bent centre line, rebuilt for every angle: x, y and direction at each sample.
   const SAMPLES = 160;
@@ -219,6 +225,7 @@ export function createLeg(canvas: HTMLCanvasElement, options: WebGLContextAttrib
       }
     }
     start += g.rows * g.cols;
+    if (g.lit) await breathe();
   }
 
   const attribute = (name: string, size: number, data: Float32Array, usage: number) => {

@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
 
 @font-face {
   font-family: 'Alexandria';
@@ -35,7 +36,7 @@
   h1 { font-size: clamp(2.375rem, 1.6rem + 3.3vw, 4.25rem); font-weight: 600; }
   h2 { font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.625rem); font-weight: 600; }
   h3 { font-size: 1.25rem; font-weight: 600; line-height: 1.25; }
-  button, summary, label:has(input[type='radio'], input[type='checkbox']) { cursor: pointer; }
+  button, summary, label:has(input[type='radio'], input[type='checkbox'], [role='radio'], [role='checkbox']) { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { outline: 3px solid var(--color-petrol); outline-offset: 3px; }
   .on-dark :focus-visible { outline-color: var(--color-saffron); }
@@ -65,24 +66,12 @@
   /* A choice is a strip of tape: plain until you pick it. */
   .choice { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding: 0.375rem 1.125rem 0.375rem 0.875rem; border-radius: 99rem; background: var(--color-salt); }
   .choice:hover { background: #cfe4ee; }
-  .choice:has(input:checked) { background: var(--color-pink); }
-  .choice:has(input:focus-visible) { outline: 3px solid var(--color-petrol); outline-offset: 3px; }
+  .choice:has([data-state='checked']) { background: var(--color-pink); }
+  .choice:has(:focus-visible) { outline: 3px solid var(--color-petrol); outline-offset: 3px; }
+  .choice :focus-visible { outline: none; }
   .pick { border-radius: 99rem; transition: background-color 0.15s; }
   .pick:hover { background: var(--color-sky); }
-  .pick:has(input:checked) { background: var(--color-pink); }
-  .pick:has(input:focus-visible) { outline: 3px solid var(--color-petrol); outline-offset: 2px; }
-  .choice input { accent-color: var(--color-petrol); width: 1.125rem; height: 1.125rem; flex: none; outline: none; }
-
-  .tape-range { appearance: none; height: 2.75rem; background: transparent; cursor: ew-resize; }
-  .tape-range::-webkit-slider-runnable-track { height: 0.875rem; border-radius: 1rem; background: var(--color-sky); }
-  .tape-range::-moz-range-track { height: 0.875rem; border-radius: 1rem; background: var(--color-sky); }
-  .tape-range::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 1.75rem; margin-top: -0.4375rem; border-radius: 50%; background: var(--color-petrol); }
-  .tape-range::-moz-range-thumb { width: 1.75rem; height: 1.75rem; border: 0; border-radius: 50%; background: var(--color-petrol); }
-
-  .faq summary { list-style: none; display: flex; justify-content: space-between; gap: 1.5rem; align-items: center; }
-  .faq summary::-webkit-details-marker { display: none; }
-  .faq summary::after { content: ''; flex: none; width: 1.5rem; height: 0.5rem; border-radius: 1rem; background: var(--color-sky); transition: transform 0.2s, background-color 0.2s; }
-  .faq[open] summary::after { transform: rotate(90deg); background: var(--color-pink); }
+  .pick:is([data-state='active'], [data-state='checked']) { background: var(--color-pink); }
 }
 
 @media (prefers-reduced-motion: reduce) {

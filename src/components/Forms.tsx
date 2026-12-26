@@ -1,46 +1,119 @@
-import type { FormEvent, InputHTMLAttributes } from 'react';
+import { createContext, useContext, useRef, useState, type FormEvent, type InputHTMLAttributes } from 'react';
+import { Checkbox, RadioGroup, RadioGroupItem, RadioGroupTile } from './ui/choice.tsx';
+import { Field, FieldDescription, FieldError, FieldLegend, FieldSet, Input, Label, Textarea } from './ui/field.tsx';
 
-export type Errors = Record<string, string>;
+type Answers = Record<string, string | string[]>;
+type Rules = Record<string, (value: string) => string>;
 
-interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
+const FormState = createContext<{ errors: Record<string, string>; answers: Answers }>({ errors: {}, answers: {} });
+export const FormProvider = FormState.Provider;
+
+/** Checks a form on submit, moves focus to the first problem, and can fill it with sample answers. */
+export function useForm(rules: Rules, onValid: (data: FormData) => void) {
+  const ref = useRef<HTMLFormElement>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  // Fields read their starting value from here; a new key makes them start again.
+  const [filled, setFilled] = useState<{ key: number; answers: Answers }>({ key: 0, answers: {} });
+
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const found: Record<string, string> = {};
+    for (const [name, rule] of Object.entries(rules)) {
+      const message = rule(String(data.get(name) ?? ''));
+      if (message) found[name] = message;
+    }
+    setErrors(found);
+    const first = Object.keys(found)[0];
+    if (first) ref.current?.querySelector<HTMLElement>(`[data-field="${first}"] :is(button, input, textarea)`)?.focus();
+    else onValid(data);
+  };
+
+  return {
+    errors,
+    state: { errors, answers: filled.answers },
+    formKey: filled.key,
+    props: { ref, noValidate: true, onSubmit },
+    fill: (answers: Answers) => { setErrors({}); setFilled(f => ({ key: f.key + 1, answers })); },
+  };
+}
+
+interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   name: string;
   hint?: string;
-  errors?: Errors;
   optional?: boolean;
   /** Set to get a multi-line box. */
   rows?: number;
 }
 
-export function Field({ label, name, hint, errors, optional, rows, className = '', ...input }: FieldProps) {
-  const error = errors?.[name];
-  const describedBy = [hint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(' ') || undefined;
-  const shared = { id: name, name, className: 'field', 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy, 'aria-required': optional ? undefined : true };
+export function TextField({ label, name, hint, optional, rows, className, ...input }: TextFieldProps) {
+  const { errors, answers } = useContext(FormState);
+  const error = errors[name];
+  const shared = {
+    id: name, name, defaultValue: answers[name] as string | undefined,
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': [hint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(' ') || undefined,
+    'aria-required': optional ? undefined : true,
+  };
   return (
-    <div className={className}>
-      <label htmlFor={name} className="mb-1.5 block font-medium">{label}{optional && <span className="font-normal"> (optional)</span>}</label>
-      {rows ? <textarea {...shared} rows={rows} /> : <input type="text" {...shared} {...input} />}
-      {hint && <p id={`${name}-hint`} className="mt-1 text-base">{hint}</p>}
-      <ErrorText name={name} errors={errors} />
-    </div>
+    <Field data-field={name} className={className}>
+      <Label htmlFor={name}>{label}{optional && <span className="font-normal"> (optional)</span>}</Label>
+      {rows ? <Textarea {...shared} rows={rows} /> : <Input type="text" {...shared} {...input} />}
+      {hint && <FieldDescription id={`${name}-hint`}>{hint}</FieldDescription>}
+      <FieldError id={`${name}-error`}>{error}</FieldError>
+    </Field>
   );
 }
 
-export function ErrorText({ name, errors }: { name: string; errors?: Errors }) {
-  return errors?.[name] ? <p id={`${name}-error`} className="mt-1 text-base font-medium text-error">{errors[name]}</p> : null;
+interface ChoicesProps { legend: string; name: string; options: string[]; many?: boolean; className?: string }
+
+/** Radios, or checkboxes when `many` is set. */
+export function Choices({ legend, name, options, many, className }: ChoicesProps) {
+  const { errors, answers } = useContext(FormState);
+  const described = errors[name] ? `${name}-error` : undefined;
+  const id = (option: string) => `${name}-${options.indexOf(option)}`;
+  return (
+    <FieldSet data-field={name} className={className} aria-describedby={described}>
+      <FieldLegend id={`${name}-legend`}>{legend}</FieldLegend>
+      {many ? (
+        <div className="flex flex-wrap gap-2">
+          {options.map(o => <label key={o} htmlFor={id(o)} className="choice"><Checkbox id={id(o)} name={name} value={o} defaultChecked={[answers[name]].flat().includes(o)} />{o}</label>)}
+        </div>
+      ) : (
+        <RadioGroup name={name} defaultValue={answers[name] as string | undefined} aria-labelledby={`${name}-legend`}>
+          {options.map(o => <label key={o} htmlFor={id(o)} className="choice"><RadioGroupItem id={id(o)} value={o} />{o}</label>)}
+        </RadioGroup>
+      )}
+      <FieldError id={`${name}-error`}>{errors[name]}</FieldError>
+    </FieldSet>
+  );
 }
 
-export function Choices({ legend, name, type, options, errors }: { legend: string; name: string; type: 'radio' | 'checkbox'; options: string[]; errors?: Errors }) {
+export function Scale({ legend, name, hint, className }: { legend: string; name: string; hint: string; className?: string }) {
+  const { errors, answers } = useContext(FormState);
   return (
-    <fieldset aria-describedby={errors?.[name] ? `${name}-error` : undefined}>
-      <legend className="mb-2 font-medium">{legend}</legend>
-      <div className="flex flex-wrap gap-2">
-        {options.map(option => (
-          <label key={option} className="choice"><input type={type} name={name} value={option} />{option}</label>
-        ))}
-      </div>
-      <ErrorText name={name} errors={errors} />
-    </fieldset>
+    <FieldSet data-field={name} className={className} aria-describedby={errors[name] ? `${name}-hint ${name}-error` : `${name}-hint`}>
+      <FieldLegend id={`${name}-legend`}>{legend}</FieldLegend>
+      <RadioGroup name={name} defaultValue={answers[name] as string | undefined} aria-labelledby={`${name}-legend`} className="max-w-xl gap-1.5">
+        {Array.from({ length: 11 }, (_, n) => <RadioGroupTile key={n} value={String(n)}>{n}</RadioGroupTile>)}
+      </RadioGroup>
+      <FieldDescription id={`${name}-hint`} className="mt-2">{hint}</FieldDescription>
+      <FieldError id={`${name}-error`}>{errors[name]}</FieldError>
+    </FieldSet>
+  );
+}
+
+export function Agree({ name, children, className }: { name: string; children: string; className?: string }) {
+  const { errors, answers } = useContext(FormState);
+  return (
+    <Field data-field={name} className={className}>
+      <label htmlFor={name} className="flex max-w-xl items-start gap-3">
+        <Checkbox id={name} name={name} value="yes" defaultChecked={answers[name] === 'yes'} className="mt-1" aria-required aria-invalid={errors[name] ? true : undefined} aria-describedby={errors[name] ? `${name}-error` : undefined} />
+        <span>{children}</span>
+      </label>
+      <FieldError id={`${name}-error`}>{errors[name]}</FieldError>
+    </Field>
   );
 }
 
@@ -71,28 +144,3 @@ export const check = {
     return real ? '' : 'Enter your date of birth as MM/DD/YYYY.';
   },
 };
-
-/** Runs the checks, moves focus to the first problem and returns what is wrong. */
-export function validate(form: HTMLFormElement, rules: Record<string, (value: string) => string>): Errors {
-  const data = new FormData(form);
-  const errors: Errors = {};
-  for (const [name, rule] of Object.entries(rules)) {
-    const message = rule(String(data.get(name) ?? ''));
-    if (message) errors[name] = message;
-  }
-  const first = Object.keys(errors)[0];
-  if (first) form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
-  return errors;
-}
-
-/** Fills a form with made-up answers, so visitors can try it without typing their own. */
-export function fillSample(form: HTMLFormElement | null, sample: Record<string, string | string[]>) {
-  if (!form) return;
-  for (const el of Array.from(form.elements)) {
-    if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) continue;
-    const answer = sample[el.name];
-    if (answer === undefined) continue;
-    if (el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox')) el.checked = [answer].flat().includes(el.value);
-    else el.value = String(answer);
-  }
-}

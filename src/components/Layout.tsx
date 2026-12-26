@@ -1,6 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
+import { Button } from './ui/button.tsx';
 import { notFoundMeta, pages, site } from '../content.ts';
+
+const loadMenu = () => import('./MobileMenu.tsx');
+const MobileMenu = lazy(loadMenu);
 
 const nav = [
   { to: '/services', label: 'Services' },
@@ -25,6 +29,7 @@ function Logo() {
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname, hash } = useLocation();
   const [open, setOpen] = useState(false);
+  const [menuNeeded, setMenuNeeded] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const shown = useRef<string | null>(null);
 
@@ -47,17 +52,6 @@ export function Layout({ children }: { children: ReactNode }) {
     }
   }, [pathname, hash]);
 
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setOpen(false);
-      menuButton.current?.focus();
-    };
-    addEventListener('keydown', close);
-    return () => removeEventListener('keydown', close);
-  }, [open]);
-
   return (
     <>
       <a href="#main" className="btn sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:px-6 focus:py-3">Skip to content</a>
@@ -75,19 +69,13 @@ export function Layout({ children }: { children: ReactNode }) {
           </nav>
           <div className="flex items-center gap-2">
             <Link to="/book" className="btn btn-small">Book a visit</Link>
-            <button ref={menuButton} type="button" className="grid size-11 place-items-center lg:hidden" aria-expanded={open} aria-controls="menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
-              <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" aria-hidden="true">
-                {open ? <path d="M5 5 L19 19 M19 5 L5 19" /> : <path d="M3 8 H21 M3 16 H21" />}
-              </svg>
-            </button>
+            <Button ref={menuButton} type="button" variant="ghost" size="icon" className="lg:hidden" aria-haspopup="dialog" aria-expanded={open} aria-label="Open menu" onPointerDown={() => void loadMenu()} onClick={() => { setMenuNeeded(true); setOpen(true); }}>
+              <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" aria-hidden="true"><path d="M3 8 H21 M3 16 H21" /></svg>
+            </Button>
           </div>
         </div>
-        <nav id="menu" aria-label="Menu" hidden={!open} className="absolute inset-x-0 top-full border-y-2 border-sky bg-white py-3 lg:hidden">
-          <ul className="wrap">
-            {nav.map(item => <li key={item.to}><NavLink to={item.to} onClick={() => setOpen(false)} className="block py-3 font-display text-xl font-medium">{item.label}</NavLink></li>)}
-          </ul>
-        </nav>
       </header>
+      {menuNeeded && <Suspense><MobileMenu items={nav} open={open} setOpen={setOpen} button={menuButton} /></Suspense>}
       <main id="main" tabIndex={-1} className="outline-none">{children}</main>
       <footer className="on-dark bg-petrol py-14 text-white">
         <div className="wrap grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { Suspense } from 'react';
 import { Link } from 'react-router';
 import { Figure } from '../components/Figure.tsx';
 import { HoursTable } from '../components/Layout.tsx';
 import { LegHero } from '../components/LegHero.tsx';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs.tsx';
 import { practitionerById, promises, regions, serviceById, team } from '../content.ts';
 import { useClinicNow } from '../lib/hooks.ts';
 import { weekHours } from '../lib/hours.ts';
@@ -11,10 +12,6 @@ import { formatDay, formatTime, nextOpening, openStatus, weekday } from '../lib/
 export function Home() {
   const now = useClinicNow();
   const next = now && nextOpening('evaluation', 'any', now);
-  const [regionId, setRegionId] = useState(regions[0].id);
-  const region = regions.find(r => r.id === regionId)!;
-  const service = serviceById(region.service)!;
-
   return (
     <>
       <section className="overflow-hidden">
@@ -34,30 +31,32 @@ export function Home() {
         </div>
       </section>
 
+      {/* Each section below the hero wakes up on its own, so no single step is long. */}
+      <Suspense>
       <section className="bg-white py-16 sm:py-24" aria-labelledby="hurts">
         <div className="wrap">
           <h2 id="hurts">Where does it hurt?</h2>
-          <div className="mt-8 grid gap-8 md:grid-cols-[17rem_1fr] md:gap-16">
-            <fieldset>
-              <legend className="sr-only">Choose a body part</legend>
-              <div className="flex flex-wrap gap-1 md:flex-col md:items-start">
-                {regions.map(r => (
-                  <label key={r.id} className="pick relative px-4 py-1.5 font-display text-xl font-medium md:px-6 md:py-2 md:text-4xl">
-                    <input type="radio" name="region" value={r.id} checked={r.id === regionId} onChange={() => setRegionId(r.id)} className="sr-only" />{r.name}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <div aria-live="polite" className="max-w-xl md:min-h-80 md:pt-2">
-              <p className="font-display text-2xl font-medium leading-snug">{region.feels}</p>
-              <p className="mt-5 text-lg">{region.plan}</p>
-              <p className="mt-5">Start with {practitionerById(region.who)!.first}: {service.name.toLowerCase()}, ${service.price}.</p>
-              <Link to={`/book?service=${region.service}&with=${region.who}`} className="btn mt-7">Book for your {region.name.toLowerCase()}</Link>
-            </div>
-          </div>
+          <Tabs defaultValue={regions[0].id} orientation="vertical" className="mt-8 grid gap-8 md:grid-cols-[17rem_1fr] md:gap-16">
+            <TabsList aria-labelledby="hurts" className="content-start md:flex-col md:items-start">
+              {regions.map(r => <TabsTrigger key={r.id} value={r.id} className="md:px-6 md:py-2 md:text-4xl">{r.name}</TabsTrigger>)}
+            </TabsList>
+            {regions.map(r => {
+              const service = serviceById(r.service)!;
+              return (
+                <TabsContent key={r.id} value={r.id} className="max-w-xl md:min-h-80 md:pt-2">
+                  <p className="font-display text-2xl font-medium leading-snug">{r.feels}</p>
+                  <p className="mt-5 text-lg">{r.plan}</p>
+                  <p className="mt-5">Start with {practitionerById(r.who)!.first}: {service.name.toLowerCase()}, ${service.price}.</p>
+                  <Link to={`/book?service=${r.service}&with=${r.who}`} className="btn mt-7">Book for your {r.name.toLowerCase()}</Link>
+                </TabsContent>
+              );
+            })}
+          </Tabs>
         </div>
       </section>
+      </Suspense>
 
+      <Suspense>
       <section className="py-16 sm:py-24" aria-labelledby="why">
         <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
           <h2 id="why" className="max-w-xs">What you can hold us to</h2>
@@ -71,7 +70,9 @@ export function Home() {
           </dl>
         </div>
       </section>
+      </Suspense>
 
+      <Suspense>
       <section aria-labelledby="who" className="bg-white pt-16 sm:pt-24">
         <div className="wrap flex flex-wrap items-end justify-between gap-4">
           <h2 id="who">Who you will see</h2>
@@ -91,7 +92,9 @@ export function Home() {
           ))}
         </ul>
       </section>
+      </Suspense>
 
+      <Suspense>
       <section className="on-dark bg-petrol text-white">
         <div className="wrap">
           <div className="grid gap-14 border-b-2 border-white/20 py-16 sm:py-24 md:grid-cols-2 lg:gap-24">
@@ -111,6 +114,7 @@ export function Home() {
           </div>
         </div>
       </section>
+      </Suspense>
     </>
   );
 }
