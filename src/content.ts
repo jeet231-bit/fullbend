@@ -108,6 +108,18 @@ export const regions: Region[] = [
   { id: 'ankle', name: 'Ankle', feels: 'You rolled it months ago and it still feels loose on uneven ground.', plan: 'Balance and calf strength, retested every visit, until you can hop on it without thinking.', service: 'running', who: 'wren' },
 ];
 
+/** The self-check in the knee tab. Stairs and rising from a chair need a bend of roughly 90 degrees. */
+export const kneeCheck = {
+  title: 'Bend it to where it starts to hurt',
+  how: 'Drag the leg or the slider until it matches the point where your own knee starts to hurt.',
+  limit: 90,
+  service: 'evaluation' as ServiceId,
+  who: 'wren' as PractitionerId,
+  low: { title: 'Pain before 90° is worth a look', text: 'Stairs and getting out of a chair need about that much bend.' },
+  high: { title: 'You have enough bend for stairs and chairs', text: 'If it still aches after a run or a long sit, tell us at a first visit and we will test it under load.' },
+  note: 'A rough guide, not a diagnosis. If your knee is very swollen or cannot take your weight, see a doctor first.',
+};
+
 export const promises: { title: string; text: string }[] = [
   { title: 'The same therapist every time', text: 'Whoever evaluates you treats you. Nobody hands you to an aide halfway through or asks you to tell the story again.' },
   { title: 'Your progress is a number', text: 'We measure your joint at every visit and show you the reading. If it stalls for two visits, we change the plan.' },

@@ -1,5 +1,5 @@
 /**
- * The hero's taped leg, in plain WebGL with no library. The leg is one tube swept along a line that
+ * The taped leg in the knee self-check, in plain WebGL with no library. The leg is one tube swept along a line that
  * bends at the knee; the tape strips lie on the same surface, so they stretch and fold with it.
  */
 

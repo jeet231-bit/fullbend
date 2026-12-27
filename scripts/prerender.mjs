@@ -36,7 +36,7 @@ async function write(file, meta, found) {
     `<meta property="og:image" content="${site.url}/share.png" />`,
     '<meta property="og:image:width" content="1200" />',
     '<meta property="og:image:height" content="630" />',
-    '<meta property="og:image:alt" content="A taped knee beside the words Get back the movement you stopped trusting" />',
+    '<meta property="og:image:alt" content="Hands around a bent knee, beside the words Get back the movement you stopped trusting" />',
     '<meta name="twitter:card" content="summary_large_image" />',
   ].join('\n    ');
   const body = await render(meta.path);

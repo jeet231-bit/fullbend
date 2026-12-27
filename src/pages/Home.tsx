@@ -7,7 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs.
 import { firstVisit, practitionerById, promises, regions, serviceById, team } from '../content.ts';
 import { useClinicNow } from '../lib/hooks.ts';
 import { weekHours } from '../lib/hours.ts';
-import { HeroRoom } from './home/HeroRoom.tsx';
+import { Hero } from './home/Hero.tsx';
+import { KneeCheck } from './home/KneeCheck.tsx';
 import { TrustStrip } from './home/TrustStrip.tsx';
 import { formatDay, formatTime, nextOpening, openStatus, weekday } from '../lib/schedule.ts';
 
@@ -16,37 +17,38 @@ export function Home() {
   const next = now && nextOpening('evaluation', 'any', now);
   return (
     <>
-      <HeroRoom
-        actions={
-          <div className="actions mt-7">
-            <Link to="/book" className="btn">Book a visit</Link>
-            <Link to="/services" className="link">See services and prices</Link>
-          </div>
-        }
-        next={
-          <p className="mt-5 min-h-14 max-w-md lg:min-h-7 lg:max-w-none">
-            {next && <>Next first visit: <Link className="font-semibold underline underline-offset-4" to={`/book?service=evaluation&with=any&day=${next.day}&time=${next.slot.start}`}>{formatDay(next.day, { weekday: 'short', month: 'short', day: 'numeric' })} at {formatTime(next.slot.start)}</Link> with {practitionerById(next.slot.who)!.first}</>}
-          </p>
-        }
-      />
+      <Hero>
+        <div className="actions mt-7">
+          <Link to="/book" className="btn">Book a visit</Link>
+          <Link to="/services" className="link">See services and prices</Link>
+        </div>
+        <p className="mt-5 min-h-14 max-w-md sm:min-h-7 sm:max-w-none">
+          {next && <>Next first visit: <Link className="font-semibold underline underline-offset-4" to={`/book?service=evaluation&with=any&day=${next.day}&time=${next.slot.start}`}>{formatDay(next.day, { weekday: 'short', month: 'short', day: 'numeric' })} at {formatTime(next.slot.start)}</Link> with {practitionerById(next.slot.who)!.first}</>}
+        </p>
+      </Hero>
       <TrustStrip />
       {/* Each section below the hero wakes up on its own, so no single step is long. */}
       <Suspense>
       <section className="later py-16 sm:py-24" aria-labelledby="hurts">
         <div className="wrap">
           <h2 id="hurts">Where does it hurt?</h2>
-          <Tabs defaultValue={regions[0].id} orientation="vertical" className="mt-8 grid gap-8 md:grid-cols-[17rem_1fr] md:gap-20">
+          <Tabs defaultValue={regions[0].id} orientation="vertical" className="mt-8 grid gap-8 md:grid-cols-[11rem_1fr] md:gap-16">
             <TabsList aria-labelledby="hurts" className="content-start gap-x-6 gap-y-2 md:flex-col md:items-start md:gap-y-3">
               {regions.map(r => <TabsTrigger key={r.id} value={r.id}>{r.name}</TabsTrigger>)}
             </TabsList>
             {regions.map(r => {
               const service = serviceById(r.service)!;
               return (
-                <TabsContent key={r.id} value={r.id} className="max-w-xl md:min-h-80 md:pt-2">
+                <TabsContent key={r.id} value={r.id} className="md:min-h-80 md:pt-2">
+                  <div className={r.id === 'knee' ? 'grid gap-10' : ''}>
+                  <div className="max-w-xl">
                   <p className="font-serif text-3xl leading-tight sm:text-4xl">{r.feels}</p>
                   <p className="mt-5 text-lg">{r.plan}</p>
                   <p className="mt-5">Start with {practitionerById(r.who)!.first}: {service.name.toLowerCase()}, ${service.price}.</p>
-                  <Link to={`/book?service=${r.service}&with=${r.who}`} className="btn mt-7">Book for your {r.name.toLowerCase()}</Link>
+                  <Link to={`/book?service=${r.service}&with=${r.who}`} className={`btn mt-7 ${r.id === 'knee' ? 'btn-line' : ''}`}>Book for your {r.name.toLowerCase()}</Link>
+                  </div>
+                  {r.id === 'knee' && <KneeCheck />}
+                  </div>
                 </TabsContent>
               );
             })}
@@ -57,7 +59,7 @@ export function Home() {
 
       <Suspense>
       <section className="later bg-white lg:grid lg:grid-cols-2" aria-labelledby="first">
-        <Photo name="hands" width={1300} height={1091} sizes="(min-width: 1024px) 50vw, 100vw" alt="A therapist holding a patient's bent knee during treatment" className="h-full max-h-[26rem] w-full object-cover object-right lg:max-h-none" />
+        <Photo name="room" width={1200} height={1313} sizes="(min-width: 1024px) 50vw, 100vw" alt="A bright rehab studio with wooden exercise equipment and plants" className="h-full max-h-[24rem] w-full object-cover lg:max-h-none" />
         <div className="px-5 py-14 sm:px-8 sm:py-20 lg:max-w-[38rem] lg:py-24 lg:pl-16">
           <h2 id="first">What your first visit looks like</h2>
           <ol className="mt-8 divide-y divide-petrol/20 border-y border-petrol/20">
