@@ -21,7 +21,7 @@ export function Contact() {
   return (
     <>
       <PageHeader title="Hours and location"><p className="min-h-7">{now && `${openStatus(now)}, Central Time.`}</p></PageHeader>
-      <Photo eager name="studio" width={1600} height={800} sizes="100vw" alt="A bright rehab studio with wooden exercise equipment and plants" className="h-56 w-full object-cover sm:h-96" />
+      <Photo eager name="studio" width={1600} height={710} sizes="100vw" alt="A bright rehab studio with wooden exercise equipment and plants" className="h-56 w-full object-cover sm:h-96" />
       <div className="bg-white py-14 sm:py-20">
         <div className="wrap grid gap-14 md:grid-cols-2 lg:gap-24">
           <section aria-labelledby="hours">
