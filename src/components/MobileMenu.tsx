@@ -29,7 +29,7 @@ export default function MobileMenu({ items, open, setOpen, button }: Props) {
           <ul>
             {items.map(item => (
               <li key={item.to}>
-                <NavLink to={item.to} onClick={() => { leaving.current = true; setOpen(false); }} className={({ isActive }) => `inline-block rounded-full px-5 py-2.5 font-display text-2xl font-medium ${isActive ? 'bg-pink' : ''}`}>{item.label}</NavLink>
+                <NavLink to={item.to} onClick={() => { leaving.current = true; setOpen(false); }} className={({ isActive }) => `inline-block px-3 py-2.5 font-serif text-3xl decoration-pink decoration-[3px] underline-offset-8 ${isActive ? 'underline' : ''}`}>{item.label}</NavLink>
               </li>
             ))}
           </ul>

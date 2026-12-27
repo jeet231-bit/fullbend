@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import { Tabs as TabsPrimitive } from 'radix-ui';
 
-/** shadcn/ui Tabs. The active tab is a strip of pink tape. */
+/** shadcn/ui Tabs. The open tab has a strip of tape under it. */
 export function Tabs({ className, ...props }: ComponentProps<typeof TabsPrimitive.Root>) {
   return <TabsPrimitive.Root data-slot="tabs" className={className} {...props} />;
 }
@@ -11,7 +11,7 @@ export function TabsList({ className, ...props }: ComponentProps<typeof TabsPrim
 }
 
 export function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsPrimitive.Trigger>) {
-  return <TabsPrimitive.Trigger data-slot="tabs-trigger" className={`pick px-4 py-1.5 font-display text-xl font-medium ${className ?? ''}`} {...props} />;
+  return <TabsPrimitive.Trigger data-slot="tabs-trigger" className={`tab min-h-11 py-1 text-3xl md:text-4xl ${className ?? ''}`} {...props} />;
 }
 
 export function TabsContent({ className, ...props }: ComponentProps<typeof TabsPrimitive.Content>) {

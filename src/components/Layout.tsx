@@ -16,7 +16,7 @@ const nav = [
 
 function Logo() {
   return (
-    <span className="inline-flex items-center gap-2 font-display text-2xl font-bold tracking-tight">
+    <span className="inline-flex items-center gap-2 font-wordmark text-2xl font-bold tracking-tight">
       <svg viewBox="0 0 32 32" className="size-8" aria-hidden="true" fill="none" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M7 6 L20 14 L9 27" stroke="currentColor" />
         <path d="M13.5 10 L20 14 L16 18.7" stroke="#FF7A9C" />
@@ -64,7 +64,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <Link to="/" className="flex" aria-label={`${site.name} home`}><Logo /></Link>
           <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
             {nav.map(item => (
-              <NavLink key={item.to} to={item.to} className={({ isActive }) => `py-2 font-medium decoration-pink decoration-[3px] underline-offset-8 hover:underline ${isActive ? 'underline' : ''}`}>{item.label}</NavLink>
+              <NavLink key={item.to} to={item.to} className={({ isActive }) => `py-2 font-medium decoration-pink decoration-2 underline-offset-8 hover:underline ${isActive ? 'underline' : ''}`}>{item.label}</NavLink>
             ))}
           </nav>
           <div className="flex items-center gap-2">
@@ -101,7 +101,7 @@ export function Layout({ children }: { children: ReactNode }) {
 export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="wrap pb-10 pt-12 sm:pb-14 sm:pt-20">
-      <h1 tabIndex={-1} className="max-w-3xl">{title}</h1>
+      <h1 tabIndex={-1} className="max-w-4xl">{title}</h1>
       {children && <div className="mt-5 max-w-2xl text-lg">{children}</div>}
     </div>
   );
@@ -113,9 +113,9 @@ export function HoursTable({ hours, today }: { hours: { day: string; text: strin
       <caption className="sr-only">Opening hours, Central Time</caption>
       <tbody>
         {hours.map((row, i) => (
-          <tr key={row.day} className={today === (i + 1) % 7 ? 'font-semibold text-petrol [&>*]:bg-pink' : ''}>
-            <th scope="row" className="rounded-l-full py-2 pl-4 font-medium">{row.day}</th>
-            <td className="rounded-r-full py-2 pr-4 text-right tabular-nums">{row.text}</td>
+          <tr key={row.day} className={today === (i + 1) % 7 ? 'font-semibold text-petrol [&>*]:bg-sage' : ''}>
+            <th scope="row" className="rounded-l-md py-2 pl-4 font-medium">{row.day}</th>
+            <td className="rounded-r-md py-2 pr-4 text-right tabular-nums">{row.text}</td>
           </tr>
         ))}
       </tbody>

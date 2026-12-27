@@ -53,7 +53,7 @@ export default function PickTime({ service, who, now, missed, pick, anyone }: Pr
           }}
         />
         <div aria-live="polite">
-          <h2 className="!text-xl md:flex md:h-11 md:items-center">{formatDay(day, { weekday: 'long', month: 'long', day: 'numeric' })}</h2>
+          <h2 className="!text-2xl md:flex md:h-11 md:items-center">{formatDay(day, { weekday: 'long', month: 'long', day: 'numeric' })}</h2>
           <p className="mt-1">All times are Central. Crossed-out times are booked.</p>
           {!slots.some(s => s.open) && <p className="mt-5">{closed ? `We are closed for ${closed}.` : 'Nothing is open on this day.'}</p>}
           <ToggleGroup type="single" value="" aria-label="Choose a time" onValueChange={value => { const slot = slots.find(s => String(s.start) === value); if (slot) pick(day, slot); }}>

@@ -10,10 +10,10 @@ export function Faq() {
       <div className="bg-white py-10 sm:py-16">
         <div className="wrap">
           <Accordion type="multiple" defaultValue={[faqs[0].q]} className="max-w-3xl">
-            {faqs.map(f => (
+            {faqs.map((f, i) => (
               <AccordionItem key={f.q} value={f.q}>
                 <AccordionTrigger>{f.q}</AccordionTrigger>
-                <AccordionContent>{f.a}</AccordionContent>
+                <AccordionContent still={i === 0}>{f.a}</AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>

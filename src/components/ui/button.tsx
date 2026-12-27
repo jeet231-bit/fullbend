@@ -2,17 +2,16 @@ import type { ComponentProps } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Slot } from 'radix-ui';
 
-/** shadcn/ui Button in Fullbend's tape style. The looks live in styles.css, shared with plain links.
+/** shadcn/ui Button in Fullbend's style. The looks live in styles.css, shared with plain links.
  *  No class merging here or in Tabs and Slider: it costs 25 KB, and these load on the homepage. */
 export const buttonVariants = cva('', {
   variants: {
     variant: {
       default: 'btn',
-      pink: 'btn btn-pink',
       outline: 'btn btn-line',
       link: 'link min-h-11',
-      row: 'flex w-full items-center gap-5 bg-white p-4 text-left transition-colors hover:bg-pink sm:px-6',
-      ghost: 'inline-grid place-items-center rounded-full transition-colors hover:bg-sky disabled:opacity-35 disabled:hover:bg-transparent',
+      row: 'flex w-full items-center gap-5 bg-white p-4 text-left transition-colors hover:bg-sage sm:px-6',
+      ghost: 'inline-grid place-items-center rounded-full transition-colors hover:bg-sage disabled:opacity-35 disabled:hover:bg-transparent',
     },
     size: { default: '', sm: 'btn-small', icon: 'size-11 shrink-0' },
   },

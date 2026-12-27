@@ -10,11 +10,11 @@ const poses: Record<Practitioner['pose'], { head: [number, number]; strips: [str
 };
 
 const palettes: Record<Practitioner['background'], { bg: string; main: string; second: string }> = {
-  blue: { bg: '#8CCBEA', main: '#0E3A46', second: '#FFFFFF' },
-  pink: { bg: '#FF7A9C', main: '#0E3A46', second: '#FFFFFF' },
-  white: { bg: '#FFFFFF', main: '#FF7A9C', second: '#0E3A46' },
-  saffron: { bg: '#F5B83D', main: '#0E3A46', second: '#FFFFFF' },
-  petrol: { bg: '#0E3A46', main: '#8CCBEA', second: '#FF7A9C' },
+  sage: { bg: '#C9D6CA', main: '#0E3A46', second: '#FFFFFF' },
+  stone: { bg: '#DDDAD2', main: '#0E3A46', second: '#7F9A88' },
+  mist: { bg: '#E6EBE4', main: '#7F9A88', second: '#0E3A46' },
+  moss: { bg: '#9DB3A3', main: '#0E3A46', second: '#F3F5F1' },
+  petrol: { bg: '#0E3A46', main: '#C9D6CA', second: '#7F9A88' },
 };
 
 export function Figure({ person, className = '' }: { person: Practitioner; className?: string }) {

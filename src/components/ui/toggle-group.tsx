@@ -12,8 +12,8 @@ export function ToggleGroupItem({ className, ...props }: ComponentProps<typeof T
     <ToggleGroupPrimitive.Item
       data-slot="toggle-group-item"
       className={cn(
-        'min-h-12 w-full whitespace-nowrap rounded-full bg-white font-semibold tabular-nums transition-colors hover:bg-pink data-[state=on]:bg-pink',
-        'disabled:bg-[#d3e1e7] disabled:font-normal disabled:text-faded disabled:line-through',
+        'min-h-12 w-full whitespace-nowrap rounded-full bg-white font-semibold tabular-nums transition-colors hover:bg-sage data-[state=on]:bg-pink',
+        'disabled:bg-[#d7dfd6] disabled:font-normal disabled:text-faded disabled:line-through',
         className,
       )}
       {...props}

@@ -1,24 +1,22 @@
 import { Suspense } from 'react';
 import { Link } from 'react-router';
 import { Figure } from '../components/Figure.tsx';
+import { Photo } from '../components/Photo.tsx';
 import { HoursTable } from '../components/Layout.tsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs.tsx';
-import { practitionerById, promises, regions, serviceById, team } from '../content.ts';
+import { firstVisit, practitionerById, promises, regions, serviceById, team } from '../content.ts';
 import { useClinicNow } from '../lib/hooks.ts';
 import { weekHours } from '../lib/hours.ts';
-import { HeroGesture } from './home/HeroGesture.tsx';
 import { HeroRoom } from './home/HeroRoom.tsx';
 import { TrustStrip } from './home/TrustStrip.tsx';
 import { formatDay, formatTime, nextOpening, openStatus, weekday } from '../lib/schedule.ts';
-
-const Hero = import.meta.env.VITE_HERO === 'b' ? HeroGesture : HeroRoom;
 
 export function Home() {
   const now = useClinicNow();
   const next = now && nextOpening('evaluation', 'any', now);
   return (
     <>
-      <Hero
+      <HeroRoom
         actions={
           <div className="actions mt-7">
             <Link to="/book" className="btn">Book a visit</Link>
@@ -34,18 +32,18 @@ export function Home() {
       <TrustStrip />
       {/* Each section below the hero wakes up on its own, so no single step is long. */}
       <Suspense>
-      <section className="bg-white py-16 sm:py-24" aria-labelledby="hurts">
+      <section className="later py-16 sm:py-24" aria-labelledby="hurts">
         <div className="wrap">
           <h2 id="hurts">Where does it hurt?</h2>
-          <Tabs defaultValue={regions[0].id} orientation="vertical" className="mt-8 grid gap-8 md:grid-cols-[17rem_1fr] md:gap-16">
-            <TabsList aria-labelledby="hurts" className="content-start md:flex-col md:items-start">
-              {regions.map(r => <TabsTrigger key={r.id} value={r.id} className="md:px-6 md:py-2 md:text-4xl">{r.name}</TabsTrigger>)}
+          <Tabs defaultValue={regions[0].id} orientation="vertical" className="mt-8 grid gap-8 md:grid-cols-[17rem_1fr] md:gap-20">
+            <TabsList aria-labelledby="hurts" className="content-start gap-x-6 gap-y-2 md:flex-col md:items-start md:gap-y-3">
+              {regions.map(r => <TabsTrigger key={r.id} value={r.id}>{r.name}</TabsTrigger>)}
             </TabsList>
             {regions.map(r => {
               const service = serviceById(r.service)!;
               return (
                 <TabsContent key={r.id} value={r.id} className="max-w-xl md:min-h-80 md:pt-2">
-                  <p className="font-display text-2xl font-medium leading-snug">{r.feels}</p>
+                  <p className="font-serif text-3xl leading-tight sm:text-4xl">{r.feels}</p>
                   <p className="mt-5 text-lg">{r.plan}</p>
                   <p className="mt-5">Start with {practitionerById(r.who)!.first}: {service.name.toLowerCase()}, ${service.price}.</p>
                   <Link to={`/book?service=${r.service}&with=${r.who}`} className="btn mt-7">Book for your {r.name.toLowerCase()}</Link>
@@ -58,34 +56,54 @@ export function Home() {
       </Suspense>
 
       <Suspense>
-      <section className="py-16 sm:py-24" aria-labelledby="why">
-        <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
-          <h2 id="why" className="max-w-xs">What you can hold us to</h2>
-          <dl className="space-y-9">
-            {promises.map(p => (
-              <div key={p.title}>
-                <dt className="font-display text-xl font-semibold sm:text-2xl">{p.title}</dt>
-                <dd className="mt-2 max-w-xl text-lg">{p.text}</dd>
-              </div>
+      <section className="later bg-white lg:grid lg:grid-cols-2" aria-labelledby="first">
+        <Photo name="hands" width={1300} height={1091} sizes="(min-width: 1024px) 50vw, 100vw" alt="A therapist holding a patient's bent knee during treatment" className="h-full max-h-[26rem] w-full object-cover object-right lg:max-h-none" />
+        <div className="px-5 py-14 sm:px-8 sm:py-20 lg:max-w-[38rem] lg:py-24 lg:pl-16">
+          <h2 id="first">What your first visit looks like</h2>
+          <ol className="mt-8 divide-y divide-petrol/20 border-y border-petrol/20">
+            {firstVisit.map(v => (
+              <li key={v.title} className="grid grid-cols-[4.75rem_1fr] gap-x-5 py-5">
+                <p className="leading-tight"><span className="block font-serif text-4xl leading-none">{v.minutes}</span> <span className="text-faded">minutes</span></p>
+                <div><h3>{v.title}</h3><p className="mt-1">{v.text}</p></div>
+              </li>
             ))}
-          </dl>
+          </ol>
+          <Link to="/book?service=evaluation" className="btn mt-8">Book your first visit</Link>
         </div>
       </section>
       </Suspense>
 
       <Suspense>
-      <section aria-labelledby="who" className="bg-white pt-16 sm:pt-24">
+      <section className="later py-16 sm:py-24" aria-labelledby="why">
+        <div className="wrap grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-20">
+          <div>
+            <h2 id="why">What you can hold us to</h2>
+            <dl className="mt-8 space-y-7">
+              {promises.map(p => (
+                <div key={p.title}>
+                  <dt className="text-xl font-semibold">{p.title}</dt>
+                  <dd className="mt-1 max-w-xl">{p.text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <Photo name="runner" width={1200} height={923} sizes="(min-width: 1024px) 34rem, 92vw" alt="Someone running down an open gravel road, seen from behind" className="w-full" />
+        </div>
+      </section>
+      </Suspense>
+      <Suspense>
+      <section aria-labelledby="who" className="later bg-white pt-16 sm:pt-24">
         <div className="wrap flex flex-wrap items-end justify-between gap-4">
           <h2 id="who">Who you will see</h2>
           <Link to="/team" className="link">Meet the whole team</Link>
         </div>
         <ul className="mt-10 md:grid md:grid-cols-5">
           {team.map(p => (
-            <li key={p.id} className="border-t-2 border-salt md:border-0">
+            <li key={p.id} className="border-t border-petrol/15 md:border-0">
               <Link to={`/team#${p.id}`} className="group flex h-full items-stretch md:flex-col">
                 <Figure person={p} className="w-32 shrink-0 md:w-full" />
                 <span className="flex flex-col justify-center px-5 py-4 md:justify-start md:pb-10 md:pt-5">
-                  <span className="font-display text-lg font-semibold decoration-pink decoration-[3px] underline-offset-4 group-hover:underline">{p.first}</span>{' '}
+                  <span className="text-lg font-semibold decoration-pink decoration-2 underline-offset-4 group-hover:underline">{p.first}</span>{' '}
                   <span>{p.focus}</span>
                 </span>
               </Link>
@@ -96,14 +114,14 @@ export function Home() {
       </Suspense>
 
       <Suspense>
-      <section className="on-dark bg-petrol text-white">
+      <section className="later on-dark bg-petrol text-white">
         <div className="wrap">
-          <div className="grid gap-14 border-b-2 border-white/20 py-16 sm:py-24 md:grid-cols-2 lg:gap-24">
+          <div className="grid gap-14 border-b border-white/20 py-16 sm:py-24 md:grid-cols-2 lg:gap-24">
             <div>
-              <h2>Your first visit takes an hour</h2>
+              <h2>Give us an hour</h2>
               <p className="mt-5 max-w-md text-lg">Wear something you can move in. Fill in the new patient form at home and we can spend the whole hour on you.</p>
               <div className="actions mt-8">
-                <Link to="/book?service=evaluation" className="btn btn-pink">Book your first visit</Link>
+                <Link to="/book" className="btn btn-light">Book a visit</Link>
                 <Link to="/intake" className="link">Fill in the form</Link>
               </div>
             </div>

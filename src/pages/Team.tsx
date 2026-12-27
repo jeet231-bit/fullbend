@@ -11,7 +11,7 @@ export function Team() {
       </PageHeader>
       <ul className="bg-white">
         {team.map((p, i) => (
-          <li key={p.id} id={p.id} className="border-t-2 border-salt md:grid md:grid-cols-2">
+          <li key={p.id} id={p.id} className="border-t border-petrol/15 md:grid md:grid-cols-2">
             <Figure person={p} className={`h-72 w-full md:h-full md:min-h-[26rem] ${i % 2 ? 'md:order-2' : ''}`} />
             <div className="px-5 py-10 sm:px-8 md:max-w-[38rem] md:px-12 md:py-14">
               <h2>{p.name}</h2>

@@ -2,7 +2,7 @@
  * Progress and StepSlide are adapted from the Stepper in React Bits (https://reactbits.dev),
  * Copyright (c) 2026 David Haz, MIT + Commons Clause. See licenses/react-bits.md.
  * Kept: steps you can click back to, and content that slides the way you are going.
- * Changed: Motion instead of hand-written animation, a strip of tape instead of circles, no frame or footer.
+ * Changed: Motion instead of hand-written animation, a thin line instead of circles, no frame or footer.
  */
 import { useState, type ReactNode } from 'react';
 import { AnimatePresence, domAnimation, LazyMotion, MotionConfig, useReducedMotion } from 'motion/react';
@@ -24,8 +24,8 @@ export function Progress({ step, first, goTo }: { step: number; first: number; g
         <p>Step {step + 1} of 4: {STEPS[step]}</p>
         {step > first && <Button type="button" variant="link" onClick={() => goTo(step - 1)}>Back</Button>}
       </div>
-      <div aria-hidden="true" className="h-4 overflow-hidden rounded-full bg-sky">
-        <m.div className="h-full rounded-full bg-pink" initial={false} animate={{ x: `${(step + 1) * 25 - 100}%` }} transition={{ type: 'spring', duration: 0.6, bounce: 0 }} />
+      <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-sage">
+        <m.div className="h-full rounded-full bg-petrol" initial={false} animate={{ x: `${(step + 1) * 25 - 100}%` }} transition={{ type: 'spring', duration: 0.6, bounce: 0 }} />
       </div>
       <ol className="mt-1 hidden grid-cols-4 sm:grid">
         {STEPS.map((name, i) => (
@@ -58,13 +58,14 @@ export function StepSlide({ step, children }: { step: number; children: ReactNod
   );
 }
 
-/** The confirmed time, taped on from left to right. */
+/** The confirmed time, with a strip of tape laid under it from left to right. */
 export function TapedOn({ children }: { children: ReactNode }) {
   const still = useReducedMotion();
   return (
-    <m.p className="mt-7 inline-block rounded-[2rem] bg-pink px-6 py-3 font-display text-xl font-semibold leading-snug sm:text-2xl"
-      initial={still ? false : { clipPath: 'inset(0 100% 0 0 round 2rem)' }} animate={{ clipPath: 'inset(0 0% 0 0 round 2rem)' }} transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}>
+    <p className="mt-7 inline-block font-serif text-3xl leading-tight sm:text-4xl">
       {children}
-    </m.p>
+      <m.span aria-hidden="true" className="mt-3 block h-1.5 origin-left rounded-full bg-pink"
+        initial={still ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }} />
+    </p>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { check, FormProvider, TextField, useForm } from '../components/Forms.tsx';
 import { HoursTable, PageHeader } from '../components/Layout.tsx';
+import { Photo } from '../components/Photo.tsx';
 import { Button } from '../components/ui/button.tsx';
 import { site } from '../content.ts';
 import { useClinicNow } from '../lib/hooks.ts';
@@ -20,6 +21,7 @@ export function Contact() {
   return (
     <>
       <PageHeader title="Hours and location"><p className="min-h-7">{now && `${openStatus(now)}, Central Time.`}</p></PageHeader>
+      <Photo eager name="studio" width={1600} height={800} sizes="100vw" alt="A bright rehab studio with wooden exercise equipment and plants" className="h-56 w-full object-cover sm:h-96" />
       <div className="bg-white py-14 sm:py-20">
         <div className="wrap grid gap-14 md:grid-cols-2 lg:gap-24">
           <section aria-labelledby="hours">
@@ -30,11 +32,11 @@ export function Contact() {
           <section aria-labelledby="find">
             <h2 id="find">Finding us</h2>
             <svg viewBox="0 0 480 270" className="mt-6 w-full bg-salt" role="img" aria-label="Made-up map: the clinic sits one block north of the river trail">
-              <path d="M-20 214 C120 170 210 262 330 214 S470 190 510 206" fill="none" stroke="#8CCBEA" strokeWidth="54" />
+              <path d="M-20 214 C120 170 210 262 330 214 S470 190 510 206" fill="none" stroke="#B7CDCB" strokeWidth="54" />
               <g fill="none" stroke="#fff" strokeWidth="15"><path d="M-10 118 H500" /><path d="M-10 44 H500" /><path d="M96 -10 V170" /><path d="M250 -10 V280" /><path d="M396 -10 V166" /></g>
               <path d="M-20 172 C120 128 210 220 330 172 S470 148 510 164" fill="none" stroke="#0E3A46" strokeWidth="4" strokeDasharray="2 10" strokeLinecap="round" />
-              <path d="M290 82 L350 82" stroke="#FF7A9C" strokeWidth="30" strokeLinecap="round" />
-              <text x="320" y="88" textAnchor="middle" fontSize="17" fontWeight="600" fill="#0E3A46">Fullbend</text>
+              <path d="M290 82 L350 82" stroke="#0E3A46" strokeWidth="30" strokeLinecap="round" />
+              <text x="320" y="88" textAnchor="middle" fontSize="17" fontWeight="600" fill="#fff">Fullbend</text>
               <text x="30" y="216" fontSize="17" fill="#0E3A46">River trail</text>
             </svg>
             <p className="mt-5">Fullbend is imaginary, so there is no street address. Picture a ground-floor clinic in East Austin, a block from the river trail, with free parking behind the building and a step-free entrance.</p>
@@ -49,7 +51,7 @@ export function Contact() {
         </div>
         {done ? (
           <div role="status" className="self-start bg-white p-6 sm:p-9">
-            <p className="font-display text-2xl font-semibold">Thanks for trying the form</p>
+            <p className="font-serif text-3xl leading-tight">Thanks for trying the form</p>
             <p className="mt-3">This is a concept, so nothing was sent or charged. On a real site, your message would now be in the clinic's inbox.</p>
             <Button type="button" variant="outline" className="mt-6" onClick={() => setDone(false)}>Write another message</Button>
           </div>

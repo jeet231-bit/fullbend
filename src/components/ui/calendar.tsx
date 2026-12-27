@@ -3,7 +3,7 @@ import { cn } from 'cn';
 import { DayPicker } from 'react-day-picker';
 import { buttonVariants } from './button.tsx';
 
-/** shadcn/ui Calendar (React DayPicker). Open days are white tape ends; the chosen one turns pink. */
+/** shadcn/ui Calendar (React DayPicker). Open days are white; the chosen one turns pink. */
 export function Calendar({ className, classNames, ...props }: ComponentProps<typeof DayPicker>) {
   const arrow = cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'bg-white aria-disabled:opacity-35');
   return (
@@ -15,13 +15,13 @@ export function Calendar({ className, classNames, ...props }: ComponentProps<typ
         button_previous: arrow,
         button_next: arrow,
         month_caption: 'flex h-11 items-center',
-        caption_label: 'font-display text-xl font-semibold',
+        caption_label: 'font-serif text-2xl',
         month_grid: 'mt-4 w-full table-fixed border-separate border-spacing-1 -mx-1',
         weekday: 'pb-1 text-sm font-normal',
         day: 'p-0 text-center',
-        day_button: 'mx-auto grid aspect-square w-full max-w-14 place-items-center rounded-full bg-white font-display text-lg font-semibold transition-colors hover:bg-sky',
+        day_button: 'mx-auto grid aspect-square w-full max-w-14 place-items-center rounded-full bg-white text-lg font-semibold transition-colors hover:bg-sage',
         selected: '[&>button]:bg-pink [&>button]:hover:bg-pink',
-        today: 'underline decoration-[3px] underline-offset-4',
+        today: 'underline decoration-2 underline-offset-4',
         disabled: '[&>button]:bg-transparent [&>button]:font-normal [&>button]:text-faded [&>button]:hover:bg-transparent',
         hidden: 'invisible',
         ...classNames,

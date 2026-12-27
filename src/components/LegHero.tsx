@@ -6,7 +6,7 @@ const loadSlider = () => import('./ui/slider.tsx').then(m => ({ default: m.Slide
 const Slider = lazy(loadSlider);
 
 /** The taped knee: a still image first, then the live version once the page has settled. */
-export function LegHero({ className = 'max-w-[36rem]' }: { className?: string }) {
+export function LegHero() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const leg = useRef<Leg | null>(null);
   const frame = useRef(0);
@@ -84,15 +84,16 @@ export function LegHero({ className = 'max-w-[36rem]' }: { className?: string })
   const up = () => { drag.current = null; };
 
   return (
-    <div className={`relative mx-auto w-full ${className}`}>
+    <div className="relative mx-auto w-full max-w-[33rem]">
+      <div aria-hidden="true" className="knee-glow -z-10" />
       <div
         className={`relative aspect-square w-full touch-pan-y select-none ${live ? 'cursor-ew-resize' : ''}`}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       >
         <img
-          src="/leg-800.webp" srcSet="/leg-480.webp 480w, /leg-800.webp 800w, /leg-1100.webp 1100w" sizes="(min-width: 1024px) 36rem, 92vw"
+          src="/leg-800.webp" srcSet="/leg-480.webp 480w, /leg-800.webp 800w, /leg-1100.webp 1100w" sizes="(min-width: 1024px) 33rem, 92vw"
           width={1100} height={1100} draggable={false}
-          alt="A sculpted leg bent at the knee, with pink and blue tape around the kneecap and an angle dial behind it"
+          alt="A sculpted leg bent at the knee, with pink and sage tape around the kneecap and an angle dial behind it"
           className={`absolute inset-0 size-full ${live ? 'invisible' : ''}`}
         />
         <canvas ref={canvas} aria-hidden="true" className={`absolute inset-0 size-full ${live ? '' : 'invisible'}`} />

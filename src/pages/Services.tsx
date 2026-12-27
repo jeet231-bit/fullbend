@@ -1,10 +1,11 @@
 import { Link } from 'react-router';
 import { PageHeader } from '../components/Layout.tsx';
+import { Photo } from '../components/Photo.tsx';
 import { services } from '../content.ts';
 
 const groups = [
-  { id: 'therapy', name: 'Physical therapy' },
-  { id: 'wellness', name: 'Recovery and wellness' },
+  { id: 'therapy', name: 'Physical therapy', photo: 'band', alt: 'A therapist guiding a resistance band exercise' },
+  { id: 'wellness', name: 'Recovery and wellness', photo: 'massage', alt: 'Two hands working on a patient\'s upper back' },
 ] as const;
 
 export function Services() {
@@ -17,8 +18,11 @@ export function Services() {
         <div className="wrap space-y-16">
           {groups.map(group => (
             <section key={group.id} aria-labelledby={group.id}>
-              <h2 id={group.id}>{group.name}</h2>
-              <ul className="mt-6 divide-y-2 divide-salt border-t-2 border-petrol">
+              <div className="grid gap-6 md:grid-cols-[1fr_1.4fr] md:items-end md:gap-12">
+                <h2 id={group.id} className="order-1 md:order-none">{group.name}</h2>
+                <Photo name={group.photo} alt={group.alt} width={1200} height={673} sizes="(min-width: 768px) 42rem, 92vw" className="w-full" />
+              </div>
+              <ul className="mt-8 divide-y divide-petrol/20 border-t border-petrol">
                 {services.filter(s => s.group === group.name).map(s => (
                   <li key={s.id} id={s.id} className="grid gap-x-10 gap-y-4 py-7 md:grid-cols-[1fr_9rem_9rem] md:items-start">
                     <div className="max-w-xl">
@@ -26,7 +30,7 @@ export function Services() {
                       <p className="mt-1.5 font-medium">{s.line}</p>
                       <p className="mt-1.5">{s.detail}</p>
                     </div>
-                    <p className="flex items-baseline gap-3 md:block md:text-right"><span className="font-display text-3xl font-semibold">${s.price}</span> <span className="md:block">{s.minutes} minutes</span></p>
+                    <p className="flex items-baseline gap-3 md:block md:text-right"><span className="font-serif text-4xl leading-none">${s.price}</span> <span className="md:block">{s.minutes} minutes</span></p>
                     <Link to={`/book?service=${s.id}`} className="btn btn-line justify-self-start md:justify-self-end">Book this<span className="sr-only">: {s.name}</span></Link>
                   </li>
                 ))}

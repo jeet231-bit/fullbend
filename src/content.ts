@@ -80,14 +80,14 @@ export interface Practitioner {
   /** Start of the one-hour lunch break. */
   lunch: number;
   pose: 'run' | 'reach' | 'squat' | 'fold' | 'plank';
-  background: 'pink' | 'blue' | 'saffron' | 'petrol' | 'white';
+  background: 'sage' | 'stone' | 'mist' | 'moss' | 'petrol';
 }
 
 export const team: Practitioner[] = [
-  { id: 'wren', name: 'Wren Hallowell, PT, DPT', first: 'Wren', role: 'Physical therapist, clinic lead', focus: 'Knees, hips and runners', bio: 'Runs the Lady Bird Lake loop most mornings and has an opinion about your shoes. Sees most of our ACL and marathon patients.', services: ['evaluation', 'follow-up', 'running', 'post-op', 'needling'], hours: { 1: [h(7), h(15)], 2: [h(7), h(15)], 3: [h(7), h(15)], 4: [h(7), h(15)], 6: [h(8), h(13)] }, lunch: h(11), pose: 'run', background: 'blue' },
-  { id: 'marcus', name: 'Marcus Adebanjo-Cole, PT, DPT', first: 'Marcus', role: 'Physical therapist', focus: 'Shoulders, necks and lifters', bio: 'Spent six years with overhead athletes. Will ask to see your bench press before telling you to stop benching.', services: ['evaluation', 'follow-up', 'post-op', 'needling'], hours: { 1: [h(11), h(19)], 2: [h(11), h(19)], 3: [h(11), h(19)], 4: [h(11), h(19)], 5: [h(9), h(17)] }, lunch: h(14), pose: 'reach', background: 'pink' },
-  { id: 'priya', name: 'Priya Vantakal, PT, DPT', first: 'Priya', role: 'Physical therapist', focus: 'Prenatal, postpartum and backs', bio: 'Explains pelvic floor care without euphemisms. Keeps a basket of toys and a very quiet white noise machine.', services: ['evaluation', 'follow-up', 'prenatal'], hours: { 2: [h(8), h(16)], 3: [h(8), h(16)], 4: [h(8), h(16)], 5: [h(8), h(16)] }, lunch: h(12), pose: 'squat', background: 'white' },
-  { id: 'eli', name: 'Eli Montrose-Vega, LMT', first: 'Eli', role: 'Licensed massage therapist', focus: 'Calves, backs and race weeks', bio: 'Works slowly and checks the pressure often. Busiest in the two weeks around the Austin marathon.', services: ['massage'], hours: { 3: [h(11), h(19)], 4: [h(11), h(19)], 5: [h(9), h(17)], 6: [h(8), h(13)] }, lunch: h(14), pose: 'fold', background: 'saffron' },
+  { id: 'wren', name: 'Wren Hallowell, PT, DPT', first: 'Wren', role: 'Physical therapist, clinic lead', focus: 'Knees, hips and runners', bio: 'Runs the Lady Bird Lake loop most mornings and has an opinion about your shoes. Sees most of our ACL and marathon patients.', services: ['evaluation', 'follow-up', 'running', 'post-op', 'needling'], hours: { 1: [h(7), h(15)], 2: [h(7), h(15)], 3: [h(7), h(15)], 4: [h(7), h(15)], 6: [h(8), h(13)] }, lunch: h(11), pose: 'run', background: 'sage' },
+  { id: 'marcus', name: 'Marcus Adebanjo-Cole, PT, DPT', first: 'Marcus', role: 'Physical therapist', focus: 'Shoulders, necks and lifters', bio: 'Spent six years with overhead athletes. Will ask to see your bench press before telling you to stop benching.', services: ['evaluation', 'follow-up', 'post-op', 'needling'], hours: { 1: [h(11), h(19)], 2: [h(11), h(19)], 3: [h(11), h(19)], 4: [h(11), h(19)], 5: [h(9), h(17)] }, lunch: h(14), pose: 'reach', background: 'stone' },
+  { id: 'priya', name: 'Priya Vantakal, PT, DPT', first: 'Priya', role: 'Physical therapist', focus: 'Prenatal, postpartum and backs', bio: 'Explains pelvic floor care without euphemisms. Keeps a basket of toys and a very quiet white noise machine.', services: ['evaluation', 'follow-up', 'prenatal'], hours: { 2: [h(8), h(16)], 3: [h(8), h(16)], 4: [h(8), h(16)], 5: [h(8), h(16)] }, lunch: h(12), pose: 'squat', background: 'mist' },
+  { id: 'eli', name: 'Eli Montrose-Vega, LMT', first: 'Eli', role: 'Licensed massage therapist', focus: 'Calves, backs and race weeks', bio: 'Works slowly and checks the pressure often. Busiest in the two weeks around the Austin marathon.', services: ['massage'], hours: { 3: [h(11), h(19)], 4: [h(11), h(19)], 5: [h(9), h(17)], 6: [h(8), h(13)] }, lunch: h(14), pose: 'fold', background: 'moss' },
   { id: 'june', name: 'June Takemori, PTA', first: 'June', role: 'Pilates instructor and PT assistant', focus: 'Strength after therapy', bio: 'Former dancer who came back from two ankle surgeries. Counts reps out loud and never loses track.', services: ['pilates'], hours: { 1: [h(9), h(17)], 2: [h(9), h(17)], 4: [h(9), h(17)], 6: [h(8), h(13)] }, lunch: h(12), pose: 'plank', background: 'petrol' },
 ];
 
@@ -120,6 +120,13 @@ export const trust: { value: string; label: string }[] = [
   { value: '5,200', label: 'patients treated' },
   { value: '8', label: 'visits to recovery, on average' },
   { value: '4.9', label: 'out of 5, from 640 patient ratings' },
+];
+
+/** One hour, in order. Matches the answer in the questions page. */
+export const firstVisit: { minutes: number; title: string; text: string }[] = [
+  { minutes: 20, title: 'Questions and testing', text: 'You tell us what happened. We watch how the joint moves and find where it stops.' },
+  { minutes: 30, title: 'Treatment', text: 'Hands-on work, then your first exercises, done together so you know how each one should feel.' },
+  { minutes: 10, title: 'Your plan', text: 'What to do at home, how many visits to expect, and when to come back.' },
 ];
 
 export const coverage = ['HSA and FSA cards accepted', 'Superbills for out-of-network insurance'];

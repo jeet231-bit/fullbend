@@ -85,7 +85,7 @@ export function Book() {
     <Calm>
     <div className="wrap pb-20 pt-4 sm:pt-10">
       <Progress step={step} first={moving ? 1 : 0} goTo={goTo} />
-      <h1 ref={heading} tabIndex={-1} className="mt-6 !text-[clamp(2rem,1.5rem+2vw,3rem)]">{titles[step]}</h1>
+      <h1 ref={heading} tabIndex={-1} className="mt-6 !text-[clamp(2.25rem,1.6rem+2.4vw,3.5rem)]">{titles[step]}</h1>
       {step === 0 && booking && booking.status !== 'cancelled' && (
         <p className="mt-4">You already have a visit on {short(booking.day)} at {formatTime(booking.start)}. <Link to="/book?view=visit" className="link">View or change it</Link></p>
       )}
@@ -143,8 +143,8 @@ function PickService({ only, pick }: { only: Practitioner | null; pick: (id: str
         {list.map(s => (
           <li key={s.id} className="flex">
             <Option onClick={() => pick(s.id)}>
-              <span className="flex-1"><span className="block font-display text-lg font-semibold leading-snug">{s.name}</span> <span className="mt-1 block leading-snug">{s.line}</span></span>
-              <span className="shrink-0 text-right"><span className="block font-display text-xl font-semibold">${s.price}</span> <span className="block text-base">{s.minutes} min</span></span>
+              <span className="flex-1"><span className="block text-lg font-semibold leading-snug">{s.name}</span> <span className="mt-1 block leading-snug">{s.line}</span></span>
+              <span className="shrink-0 text-right"><span className="block font-serif text-2xl leading-none">${s.price}</span> <span className="block text-base">{s.minutes} min</span></span>
             </Option>
           </li>
         ))}
@@ -163,14 +163,14 @@ function PickPerson({ service, now, pick }: { service: Service; now: ClinicNow; 
     <ul className="grid gap-1.5">
       {people.length > 1 && (
         <li><Option onClick={() => pick('any')}>
-          <span className="flex w-20 shrink-0 justify-center -space-x-2" aria-hidden="true">{['bg-pink', 'bg-sky', 'bg-petrol'].map(c => <span key={c} className={`h-14 w-6 rotate-12 rounded-full ring-2 ring-white ${c}`} />)}</span>
-          <span><span className="block font-display text-lg font-semibold">First available</span> <span className="block">{soonest('any')}</span></span>
+          <span className="flex w-20 shrink-0 justify-center -space-x-2" aria-hidden="true">{['bg-pink', 'bg-sage', 'bg-petrol'].map(c => <span key={c} className={`h-14 w-6 rotate-12 rounded-full ring-2 ring-white ${c}`} />)}</span>
+          <span><span className="block text-lg font-semibold">First available</span> <span className="block">{soonest('any')}</span></span>
         </Option></li>
       )}
       {people.map(p => (
         <li key={p.id}><Option onClick={() => pick(p.id)}>
           <span aria-hidden="true" className="shrink-0"><Figure person={p} className="w-20" /></span>
-          <span><span className="block font-display text-lg font-semibold leading-snug">{p.name}</span> <span className="block">{p.focus}</span> <span className="block">{soonest(p.id)}</span></span>
+          <span><span className="block text-lg font-semibold leading-snug">{p.name}</span> <span className="block">{p.focus}</span> <span className="block">{soonest(p.id)}</span></span>
         </Option></li>
       ))}
     </ul>
@@ -209,7 +209,7 @@ function ConfirmMove({ from, day, slot, confirm, back }: { from: Booking; day: D
   return (
     <div>
       <p className="text-lg">From {short(from.day)} at {formatTime(from.start)} with {practitionerById(from.who)!.first}, to:</p>
-      <p className="mt-3 inline-block rounded-[2rem] bg-pink px-6 py-3 font-display text-xl font-semibold leading-snug">{short(day)} at {formatTime(slot.start)} with {practitionerById(slot.who)!.first}</p>
+      <p className="mt-3 inline-block border-b-4 border-pink pb-2 font-serif text-3xl leading-tight">{short(day)} at {formatTime(slot.start)} with {practitionerById(slot.who)!.first}</p>
       <p className="actions mt-8"><Button type="button" onClick={confirm}>Move my visit</Button><Button type="button" variant="link" onClick={back}>Pick another time</Button></p>
     </div>
   );
@@ -231,7 +231,7 @@ function Visit({ booking, heading }: { booking: Booking; heading: RefObject<HTML
   return (
     <div className="wrap grid gap-12 py-12 sm:py-20 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
       <div>
-        <h1 ref={heading} tabIndex={-1} className="!text-[clamp(2rem,1.5rem+2.6vw,3.5rem)]">{booking.status === 'moved' ? `Your visit has moved, ${booking.firstName}` : `You're booked, ${booking.firstName}`}</h1>
+        <h1 ref={heading} tabIndex={-1} className="!text-[clamp(2.5rem,1.7rem+3vw,4rem)]">{booking.status === 'moved' ? `Your visit has moved, ${booking.firstName}` : `You're booked, ${booking.firstName}`}</h1>
         <TapedOn key={booking.day + booking.start}>{when}</TapedOn>
         <p className="mt-6 text-lg">{service.name} with {person.name}.<br />{service.minutes} minutes, ${service.price}, paid at the visit. Central Time.</p>
         <p className="note mt-6 max-w-xl">This is a concept, so nothing was sent or charged. Your pretend booking stays in this browser tab until you close it.</p>
@@ -255,12 +255,12 @@ function Visit({ booking, heading }: { booking: Booking; heading: RefObject<HTML
       </div>
       <div className="space-y-10">
         <section>
-          <h2 className="!text-2xl">Your reminder</h2>
+          <h2 className="!text-3xl">Your reminder</h2>
           <p className="mt-3">You'd get a WhatsApp and email reminder 24 hours before. It would read:</p>
           <p className="mt-4 rounded-2xl rounded-tl-none bg-white p-5">Hi {booking.firstName}, this is Fullbend. See you tomorrow, {short(booking.day)} at {formatTime(booking.start)}, with {person.first}. Reply C to confirm or R to reschedule.</p>
         </section>
         <section>
-          <h2 className="!text-2xl">Before you come</h2>
+          <h2 className="!text-3xl">Before you come</h2>
           <p className="mt-3">New to Fullbend? The new patient form takes about five minutes.</p>
           <p className="mt-4"><Link to="/intake" className="link">Fill in the new patient form</Link></p>
         </section>

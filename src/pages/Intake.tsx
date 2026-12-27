@@ -35,7 +35,7 @@ const rules = {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="grid gap-6 py-10 lg:grid-cols-[15rem_1fr] lg:gap-14">
-      <h2 className="!text-2xl">{title}</h2>
+      <h2 className="!text-3xl">{title}</h2>
       <div className="grid gap-6 sm:grid-cols-2 sm:[&>fieldset]:col-span-2">{children}</div>
     </section>
   );
@@ -69,7 +69,7 @@ export function Intake() {
       </PageHeader>
       <FormProvider value={form.state}>
       <form key={form.formKey} {...form.props} className="bg-white">
-        <div className="wrap divide-y-2 divide-salt py-4">
+        <div className="wrap divide-y divide-petrol/20 py-4">
           <Section title="About you">
             <TextField label="Legal first name" name="firstName" autoComplete="given-name" />
             <TextField label="Legal last name" name="lastName" autoComplete="family-name" />
