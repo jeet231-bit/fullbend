@@ -114,6 +114,16 @@ export const promises: { title: string; text: string }[] = [
   { title: 'The price is on the page', text: 'Every visit has one self-pay price, the same one you see when you book. No facility fee turns up a month later.' },
 ];
 
+/** Invented for the concept, and labelled as samples on the page. */
+export const trust: { value: string; label: string }[] = [
+  { value: '12', label: 'years open in Austin' },
+  { value: '5,200', label: 'patients treated' },
+  { value: '8', label: 'visits to recovery, on average' },
+  { value: '4.9', label: 'out of 5, from 640 patient ratings' },
+];
+
+export const coverage = ['HSA and FSA cards accepted', 'Superbills for out-of-network insurance'];
+
 export const faqs: { q: string; a: string }[] = [
   { q: "Do I need a doctor's referral?", a: 'Usually not to get started. Texas lets qualified physical therapists treat you without a referral for a limited number of business days. If you need care beyond that, we help you get one. Massage and Pilates never need a referral.' },
   { q: 'Do you take insurance?', a: 'We are self-pay, so you pay the listed price at your visit. We can give you an itemized receipt, called a superbill, to send to your insurer. Whether they pay you back depends on your out-of-network benefits, so check with them first.' },

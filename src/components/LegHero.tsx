@@ -6,7 +6,7 @@ const loadSlider = () => import('./ui/slider.tsx').then(m => ({ default: m.Slide
 const Slider = lazy(loadSlider);
 
 /** The taped knee: a still image first, then the live version once the page has settled. */
-export function LegHero() {
+export function LegHero({ className = 'max-w-[36rem]' }: { className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const leg = useRef<Leg | null>(null);
   const frame = useRef(0);
@@ -84,7 +84,7 @@ export function LegHero() {
   const up = () => { drag.current = null; };
 
   return (
-    <div className="relative mx-auto w-full max-w-[36rem]">
+    <div className={`relative mx-auto w-full ${className}`}>
       <div
         className={`relative aspect-square w-full touch-pan-y select-none ${live ? 'cursor-ew-resize' : ''}`}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
@@ -97,7 +97,7 @@ export function LegHero() {
         />
         <canvas ref={canvas} aria-hidden="true" className={`absolute inset-0 size-full ${live ? '' : 'invisible'}`} />
         <p className="absolute right-[4%] top-[8%] text-right">
-          <span ref={readout} className="block font-display text-5xl font-semibold sm:text-6xl">{`${angle}°`}</span>
+          <span ref={readout} className="block font-serif text-5xl sm:text-6xl">{`${angle}°`}</span>
           <span className="text-base">knee bend</span>
         </p>
       </div>

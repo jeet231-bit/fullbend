@@ -2,35 +2,36 @@ import { Suspense } from 'react';
 import { Link } from 'react-router';
 import { Figure } from '../components/Figure.tsx';
 import { HoursTable } from '../components/Layout.tsx';
-import { LegHero } from '../components/LegHero.tsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs.tsx';
 import { practitionerById, promises, regions, serviceById, team } from '../content.ts';
 import { useClinicNow } from '../lib/hooks.ts';
 import { weekHours } from '../lib/hours.ts';
+import { HeroGesture } from './home/HeroGesture.tsx';
+import { HeroRoom } from './home/HeroRoom.tsx';
+import { TrustStrip } from './home/TrustStrip.tsx';
 import { formatDay, formatTime, nextOpening, openStatus, weekday } from '../lib/schedule.ts';
+
+const Hero = import.meta.env.VITE_HERO === 'b' ? HeroGesture : HeroRoom;
 
 export function Home() {
   const now = useClinicNow();
   const next = now && nextOpening('evaluation', 'any', now);
   return (
     <>
-      <section className="overflow-hidden">
-        <div className="wrap grid items-center gap-6 pb-12 pt-8 sm:pt-12 lg:min-h-[41rem] lg:grid-cols-[1fr_1.05fr] lg:py-6">
-          <div>
-            <h1 tabIndex={-1}>Get back the movement you stopped trusting</h1>
-            <p className="mt-6 max-w-lg text-lg">Physical therapy in Austin for knees, backs and shoulders. You see the same therapist every visit, and you leave knowing exactly what to do next.</p>
-            <div className="actions mt-8">
-              <Link to="/book" className="btn btn-pink">Book a visit</Link>
-              <Link to="/services" className="link">See services and prices</Link>
-            </div>
-            <p className="mt-6 min-h-14 max-w-md">
-              {next && <>Next first visit: <Link className="font-semibold underline underline-offset-4" to={`/book?service=evaluation&with=any&day=${next.day}&time=${next.slot.start}`}>{formatDay(next.day, { weekday: 'short', month: 'short', day: 'numeric' })} at {formatTime(next.slot.start)}</Link> with {practitionerById(next.slot.who)!.first}</>}
-            </p>
+      <Hero
+        actions={
+          <div className="actions mt-7">
+            <Link to="/book" className="btn">Book a visit</Link>
+            <Link to="/services" className="link">See services and prices</Link>
           </div>
-          <LegHero />
-        </div>
-      </section>
-
+        }
+        next={
+          <p className="mt-5 min-h-14 max-w-md lg:min-h-7 lg:max-w-none">
+            {next && <>Next first visit: <Link className="font-semibold underline underline-offset-4" to={`/book?service=evaluation&with=any&day=${next.day}&time=${next.slot.start}`}>{formatDay(next.day, { weekday: 'short', month: 'short', day: 'numeric' })} at {formatTime(next.slot.start)}</Link> with {practitionerById(next.slot.who)!.first}</>}
+          </p>
+        }
+      />
+      <TrustStrip />
       {/* Each section below the hero wakes up on its own, so no single step is long. */}
       <Suspense>
       <section className="bg-white py-16 sm:py-24" aria-labelledby="hurts">

@@ -7,7 +7,7 @@ import { MAX_BEND } from './bend.ts';
 
 type RGB = [number, number, number];
 const rgb = (hex: string): RGB => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) as RGB;
-const SKIN = rgb('#2B7284'), PINK = rgb('#FF7A9C'), BLUE = rgb('#8CCBEA'), PETROL = rgb('#0E3A46'), TRACK = rgb('#BCD5DF');
+const SKIN = rgb('#2B7284'), PINK = rgb('#FF7A9C'), SAGE = rgb('#C9D6CA'), PETROL = rgb('#0E3A46'), TRACK = rgb('#B4C1B8');
 
 const HIP = -1.9, ANKLE = 1.85;
 const THIGH_ANGLE = (-40 * Math.PI) / 180;
@@ -43,8 +43,8 @@ interface Tape { path: [number, number][]; width: number; lift: number; color: R
 const tapes: Tape[] = [
   { path: [[-1.2, .5], [-.7, .55], [-.3, .95], [0, 1.3], [.25, 1.05], [.5, .45]], width: .17, lift: .014, color: PINK },
   { path: [[-1.1, -.3], [-.7, -.4], [-.3, -.8], [0, -1.1], [.25, -.85], [.5, -.2]], width: .17, lift: .014, color: PINK },
-  { path: [[.33, -1.7], [.36, -.9], [.38, 0], [.36, .9], [.3, 1.9]], width: .16, lift: .026, color: BLUE },
-  { path: [[.55, 2.35], [.9, 2.3], [1.25, 2.2], [1.55, 2.1]], width: .16, lift: .014, color: BLUE },
+  { path: [[.33, -1.7], [.36, -.9], [.38, 0], [.36, .9], [.3, 1.9]], width: .16, lift: .026, color: SAGE },
+  { path: [[.55, 2.35], [.9, 2.3], [1.25, 2.2], [1.55, 2.1]], width: .16, lift: .014, color: SAGE },
 ];
 
 /** A point on the leg, worked out once. Only the centre line under it moves when the knee bends. */
@@ -139,7 +139,7 @@ export async function createLeg(canvas: HTMLCanvasElement, options: WebGLContext
     },
   });
   const full = (MAX_BEND * Math.PI) / 180;
-  grids.push(arc(() => 0, () => full, 1.5, 1.6, TRACK, -.02), arc(() => 0, () => bend, 1.5, 1.6, PINK, 0, 48, false));
+  grids.push(arc(() => 0, () => full, 1.5, 1.6, TRACK, -.02), arc(() => 0, () => bend, 1.5, 1.6, PETROL, 0, 48, false));
   for (let d = 0; d <= MAX_BEND; d += 10) {
     const a = (d * Math.PI) / 180, w = d % 30 ? .005 : .008;
     grids.push(arc(() => a - w, () => a + w, d % 30 ? 1.36 : 1.28, 1.43, PETROL, 0, 2));
